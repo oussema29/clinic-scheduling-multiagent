@@ -40,7 +40,7 @@ public class ScenarioRunner extends Agent {
     private static final double PART_URGENCES = 0.20;
     private static final double PART_CARDIO = 0.60;
 
-    // textes tires au hasard ; la specialite et l'urgence viennent ensuite du triage par regles
+    // textes tires au hasard ; la specialite et l'urgence viennent ensuite du triage configure
     private static final String[] CARDIO_NORMAL = {"Palpitations et tension elevee", "Essoufflement a l'effort", "Mal au coeur depuis ce matin"};
     private static final String[] CARDIO_URGENT = {"Douleur dans la poitrine", "Douleur dans la poitrine et difficulte a respirer"};
     private static final String[] GENERAL_NORMAL = {"Forte fievre et toux", "Fatigue et mal de gorge", "Mal de tete et rhume"};
@@ -134,7 +134,7 @@ public class ScenarioRunner extends Agent {
             p.texte = pool[r.nextInt(pool.length)];
             p.arrivee = r.nextInt(lots);
             p.tolerance = r.nextInt(5);
-            TriageRegles.Resultat t = TriageRegles.classer(p.texte);     // les memes regles que le TriageAgent
+            TriageRegles.Resultat t = TriageRegles.classerAvecLLM(p.texte);
             p.specialite = t.specialite;
             p.urgence = t.urgence;
             profils.add(p);

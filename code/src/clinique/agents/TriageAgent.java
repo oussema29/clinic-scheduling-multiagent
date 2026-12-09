@@ -10,7 +10,7 @@ import jade.lang.acl.ACLMessage;
 import jade.lang.acl.MessageTemplate;
 import java.util.Map;
 
-/** M1 -> M2. Recoit un texte libre, repond specialite + urgence (V0 : mots-cles). */
+/** M1 -> M2. Recoit un texte libre, repond specialite + urgence (Gemini, repli mots-cles). */
 public class TriageAgent extends Agent {
 
     @Override
@@ -28,7 +28,7 @@ public class TriageAgent extends Agent {
                 if (m == null) { block(); return; }
 
                 Map<String, String> c = Msg.parse(m);
-                TriageRegles.Resultat r = TriageRegles.classer(c.get("texte"));
+                TriageRegles.Resultat r = TriageRegles.classerAvecLLM(c.get("texte"));
 
                 ACLMessage rep = m.createReply();
                 rep.setPerformative(ACLMessage.INFORM);
@@ -36,10 +36,10 @@ public class TriageAgent extends Agent {
                         "specialite", r.specialite,
                         "urgence", r.urgence.code(),
                         "justification", r.justification,
-                        "source", "regles"));
+                        "source", r.source));
                 myAgent.send(rep);
                 Log.log(getLocalName(), m.getSender().getLocalName() + " -> " + r.specialite
-                        + " / urgence " + r.urgence.code() + " (" + r.justification + ")");
+                        + " / urgence " + r.urgence.code() + " (" + r.justification + ", source " + r.source + ")");
             }
         });
     }

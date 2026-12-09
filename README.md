@@ -23,6 +23,23 @@ Les documents sont dans le dossier `documents/` :
 
 Seuls ces PDF et ce README sont suivis par git.
 
+## Triage via une API LLM distante
+
+Aucun modele n'est a installer localement. Le choix recommande pour commencer est **Gemini 3.1 Flash-Lite** : Google le decrit comme un modele a faible latence pour les taches legeres. L'API Gemini propose un niveau gratuit avec quotas et modeles eligibles susceptibles de changer.
+
+Le fournisseur, l'URL, le modele (`gemini-3.1-flash-lite`) et le delai sont deja definis dans `TriageLLM.java`. Vous n'avez qu'une seule variable a configurer :
+
+```
+$env:CLINIQUE_TRIAGE_API_KEY = "VOTRE_CLE"
+java -cp "lib\jade.jar;out" clinique.Main urgence
+```
+
+Sans cette cle, le triage utilise directement les mots-cles. Ne mettez jamais la cle API dans le code ou dans git.
+
+Le scenario `urgence` presente plusieurs exemples de classification (symptomes cardiovasculaires non urgents, toux/mal de gorge et signes thoraciques graves). Avec la cle API, il attend la fin des appels Gemini avant d'afficher le bilan; dans les logs, `source llm` confirme une classification distante.
+
+En cas d'erreur API, de depassement de quota ou de reponse invalide, le systeme reprend les regles locales par mots-cles. Pour un prototype medical, n'envoyez que des textes fictifs ou anonymises : les conditions des offres gratuites peuvent autoriser l'utilisation des donnees pour ameliorer les services. Le resultat du LLM n'est pas un diagnostic medical.
+
 Ce qui est réalisé : versions V0 à V3.
 
 - V0 : flux complet de demande de rendez-vous (triage, appel d'offres, salle).
@@ -110,5 +127,5 @@ Pour lire le code, commencer par `CoordinateurAgent` : c'est lui qui enchaîne l
 
 - Le coordinateur traite une seule négociation à la fois.
 - Le temps est un numéro de créneau, il n'y a pas d'horloge globale.
-- Le triage est à base de mots-clés.
+- Le triage utilise les mots-clés par defaut ; l'option LLM est un complement non deterministe.
 - Pas de tests automatiques : les scénarios se vérifient en lisant le bilan.

@@ -181,18 +181,20 @@ public class Main {
         attendreDF();
 
         int tol34 = refus ? 0 : 3;
-        patient("P1", "J'ai des palpitations depuis hier", 0, 0, 3);
-        patient("P2", "Ma tension est trop elevee", 0, 100, 3);
-        patient("P3", "Mal au coeur depuis ce matin", 0, 200, tol34);
-        patient("P4", "Essoufflement a l'effort", 0, 300, tol34);
-        patient("P5", "Douleur dans la poitrine et difficulte a respirer", 0, 3000, 3);
+        patient("P1", "Depuis hier, quelques palpitations breves apres le cafe; elles durent quelques secondes et disparaissent rapidement", 0, 0, 3);
+        patient("P2", "J'ai mesure ma tension a 145/90 ce matin et je me sens bien", 0, 100, 3);
+        patient("P3", "Depuis deux jours, de petites palpitations apres la marche, qui cessent rapidement au repos", 0, 200, tol34);
+        patient("P4", "Mon medecin veut surveiller ma tension un peu elevee; je me sens bien", 0, 300, tol34);
+        patient("P5", "Depuis 20 minutes, douleur intense et oppressante dans la poitrine et difficulte a respirer au repos", 0, 3000, 3);
+        patient("P6", "Depuis trois jours, une toux seche et mal a la gorge; ma respiration est normale", 0, 3500, 3);
 
         List<ScenarioAgent.Etape> etapes = new ArrayList<>();
         // test : dr_leroy (qui porte le nouveau creneau du patient deplace) s'absente pendant la compensation
         if (absenceCompensation) etapes.add(new ScenarioAgent.Etape(5000, "dr_leroy", null, Msg.build("action", "devenir_absent")));
-        bilanEtAgendas(etapes, 9000);
+        long fin = clinique.triage.TriageLLM.actif() ? 65000 : 9000;
+        bilanEtAgendas(etapes, fin);
         agent("scenario", ScenarioAgent.class, etapes);
-        return 11000;
+        return fin + 1500;
     }
 
     /**

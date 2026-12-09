@@ -13,7 +13,14 @@ public final class TriageRegles {
         public final String specialite;
         public final Urgence urgence;
         public final String justification;
-        Resultat(String s, Urgence u, String j) { specialite = s; urgence = u; justification = j; }
+        public final String source;
+        public Resultat(String s, Urgence u, String j) { this(s, u, j, "regles"); }
+        public Resultat(String s, Urgence u, String j, String source) {
+            specialite = s;
+            urgence = u;
+            justification = j;
+            this.source = source;
+        }
     }
 
     private static final Map<String, String[]> MOTS = new LinkedHashMap<>();
@@ -52,6 +59,12 @@ public final class TriageRegles {
             }
         }
         return new Resultat(meilleure, urgence, raison);
+    }
+
+    /** Analyse avec le LLM configure ; utilise automatiquement les regles si le LLM est desactive ou indisponible. */
+    public static Resultat classerAvecLLM(String texte) {
+        if (!TriageLLM.actif()) return classer(texte);
+        return TriageLLM.classer(texte).orElseGet(() -> classer(texte));
     }
 
     static String normaliser(String s) {
